@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kapıcı">
+<meta name="format-detection" content="telephone=no, date=no">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Akıllı Kapıcı</title>
+<style>
+:root{--bg:#0b1220;--card:#121b2e;--card2:#18233b;--line:#263451;--txt:#e8eef8;--mut:#93a4c0;--acc:#3b82f6;--acc2:#60a5fa;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{overscroll-behavior-y:none}
+button,input{font:inherit;color:inherit}
+button{touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:pointer}
+#top{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(var(--st) + 10px) 16px 10px;background:#0b1220;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+#top h1{font-size:18px;margin:0;font-weight:700;flex:1;white-space:nowrap}
+.chip{font-size:12px;color:var(--mut);background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.chip b{color:var(--txt)}
+main{padding:calc(var(--st) + 58px) 14px calc(var(--sb) + 84px);max-width:560px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--mut);font-weight:600;letter-spacing:.2px}
+.big{font-size:20px;font-weight:700;margin:0 0 4px}
+.mut{color:var(--mut)}.small{font-size:13px}.xs{font-size:12px}
+.balls{display:flex;gap:8px;justify-content:space-between;margin:14px 0}
+.ball{flex:1;aspect-ratio:1;max-width:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:#fff;background:linear-gradient(160deg,#60a5fa,#2563eb);box-shadow:0 6px 14px rgba(37,99,235,.35)}
+.mini{display:flex;gap:5px;flex-wrap:wrap}
+.mb{min-width:30px;height:30px;padding:0 4px;border-radius:9px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:700}
+.mb.hit{background:rgba(34,197,94,.18);border-color:var(--ok);color:#86efac}
+.note{border-radius:12px;padding:10px 12px;font-size:13px;margin-top:10px;background:var(--card2);border:1px solid var(--line);color:var(--mut)}
+.note.warn{border-color:rgba(245,158,11,.55);color:#fcd34d;background:rgba(245,158,11,.08)}
+.note.ok{border-color:rgba(34,197,94,.5);color:#86efac;background:rgba(34,197,94,.08)}
+.note.bad{border-color:rgba(239,68,68,.6);color:#fca5a5;background:rgba(239,68,68,.08)}
+.note b{color:var(--txt)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px 16px;font-weight:700;font-size:16px;background:var(--acc);color:#fff;margin-top:12px}
+.btn:active{filter:brightness(.9)}
+.btn.sec{background:var(--card2);border:1px solid var(--line);color:var(--txt)}
+.btn.green{background:#16a34a}.btn.red{background:#b91c1c}
+.btn[disabled]{opacity:.45}
+.row{display:flex;gap:10px}.row>*{flex:1}
+label.f{display:block;font-size:13px;color:var(--mut);margin:0 0 6px}
+input[type=date]{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;color:var(--txt);min-height:46px;-webkit-appearance:none;appearance:none}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:10px}
+.cell{border:1px solid var(--line);background:var(--card2);border-radius:11px;height:44px;font-weight:700;font-size:16px;padding:0}
+.cell.sel{background:var(--acc);border-color:var(--acc2);color:#fff}
+.actions{position:-webkit-sticky;position:sticky;bottom:calc(var(--sb) + 66px);background:var(--card);margin:12px -16px -16px;padding:10px 16px 14px;border-top:1px solid var(--line);border-radius:0 0 16px 16px}.actions .btn{margin-top:8px}
+.hrow{padding:12px 0;border-top:1px solid var(--line)}
+.hrow:first-child{border-top:0;padding-top:2px}
+.hhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px;gap:8px}
+.hits{font-weight:800}.hits.h0{color:var(--mut)}.hits.h1{color:#fde68a}.hits.h2{color:#86efac}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.kv:first-child{border-top:0}.kv span:last-child{font-weight:700;text-align:right}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td,th{padding:6px 4px;border-top:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:600;border-top:0}
+table.kt{margin-top:12px;font-size:14px}table.kt td+td,table.kt th+th{text-align:right;width:62px}table.kt th{font-size:12px}table.kt td+td{font-weight:700}table.kt tr.tot td{border-top:2px solid var(--line);font-weight:700}
+.pr{display:flex;align-items:center;gap:8px;margin-top:6px}.lb{width:48px;flex:none;font-size:12px;color:var(--mut)}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:#0d1526;border-top:1px solid var(--line);padding:6px 6px calc(var(--sb) + 6px)}
+#tabs button{flex:1;background:none;border:0;padding:7px 2px 5px;border-radius:12px;color:var(--mut);font-size:11.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px}
+#tabs button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#tabs button.on{color:var(--acc2)}
+#ov,#busy{position:fixed;inset:0;z-index:20;background:rgba(3,7,18,.72);display:none;align-items:flex-end;justify-content:center}
+#ov.on,#busy.on{display:flex}
+#sheet{width:100%;max-width:560px;max-height:88%;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px 16px calc(var(--sb) + 18px)}
+#sheet h3{margin:0 0 8px;font-size:18px}
+#busy{align-items:center}
+#busybox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 26px;text-align:center;min-width:230px}
+.spin{width:34px;height:34px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--acc2);margin:0 auto 12px;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.bar{height:6px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:12px}.bar i{display:block;height:100%;width:0;background:var(--acc2);transition:width .2s}
+.tag{display:inline-block;font-size:11.5px;border-radius:7px;padding:1px 6px;border:1px solid var(--line);color:var(--mut);margin-left:4px;vertical-align:1px}
+.tag.m{color:#93c5fd;border-color:#1d4ed8}.tag.l{color:#fcd34d;border-color:#92400e}
+ol.steps{margin:8px 0 0;padding-left:20px}ol.steps li{margin:6px 0}
+a{color:var(--acc2)}
+</style>
+</head>
+<body>
+<header id="top"><h1>Akıllı Kapıcı</h1><span class="chip" id="c-n" hidden></span><span class="chip" id="c-m" hidden></span></header>
+<main>
+  <section class="view on" id="v-tahmin"></section>
+  <section class="view" id="v-gir"></section>
+  <section class="view" id="v-gecmis"></section>
+  <section class="view" id="v-veri"></section>
+</main>
+<nav id="tabs">
+  <button data-v="tahmin" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/></svg>Tahmin</button>
+  <button data-v="gir"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/><rect x="3.5" y="3.5" width="17" height="17" rx="4"/></svg>Sonuç Gir</button>
+  <button data-v="gecmis"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Geçmiş</button>
+  <button data-v="veri"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V6M4.5 12v6c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-6"/></svg>Veri</button>
+</nav>
+<div id="ov"><div id="sheet"></div></div>
+<div id="busy"><div id="busybox"><div class="spin"></div><div id="busytxt">Hesaplanıyor…</div><div class="bar"><i id="busybar"></i></div></div></div>
+<input type="file" id="file" accept=".json,application/json,text/plain" hidden>
+<script src="motor.js"></script>
+<script>
+(function () {
+"use strict";
+var M = window.KapiciMotor;
+var UYG = "u1-050c0c5d";
+var KEY = "kapici.t1.durum", KEY_PREV = "kapici.t1.onceki", KEY_BT = "kapici.t1.backtest", KEY_DRAFT = "kapici.t1.taslak";
+var D = null, worker = null, seq = 0, sel = [], view = "tahmin", histAll = false, saving = false;
+var GUN = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+
+if (!M) {                                    // motor.js yüklenmediyse (eksik / yanlış klasöre yüklenmiş dosya) açıkça söyle
+  document.getElementById("v-tahmin").innerHTML = '<div class="card"><h2>EKSİK DOSYA</h2><div class="note bad"><b>motor.js</b> yüklenemedi. ' +
+    "Uygulamanın 7 dosyasının tamamı (index.html, motor.js, sw.js, manifest.json ve üç simge) <b>aynı klasöre</b> yüklenmiş olmalı. İnternet bağlantınızı da denetleyin.</div></div>";
+  return;
+}
+
+/* ---------------------------------------------------------------- küçük yardımcılar */
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function p2(n) { return (n < 10 ? "0" : "") + n; }
+function todayIso() { var d = new Date(); return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()); }
+function dObj(iso) { return new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10))); }
+function tr(iso) { return iso.slice(8, 10) + "." + iso.slice(5, 7) + "." + iso.slice(0, 4); }
+function trGun(iso) { return tr(iso) + " " + GUN[dObj(iso).getUTCDay()]; }
+function daysBetween(a, b) { return Math.round((dObj(b) - dObj(a)) / 86400000); }
+function localStamp(isoTs) {
+  var d = new Date(isoTs);
+  if (isNaN(d)) return String(isoTs);
+  return p2(d.getDate()) + "." + p2(d.getMonth() + 1) + "." + d.getFullYear() + " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
+}
+function num(x, nd) { return x.toFixed(nd == null ? 2 : nd).replace(".", ","); }
+function pct(x) { return "%" + num(100 * x, 1); }
+function mini(arr, hitSet) {
+  return '<div class="mini">' + arr.map(function (a) { return '<span class="mb' + (hitSet && hitSet[a] ? " hit" : "") + '">' + a + "</span>"; }).join("") + "</div>";
+}
+function setOf(arr) { var o = {}; (arr || []).forEach(function (a) { o[a] = 1; }); return o; }
+function isStandalone() { return window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches); }
+function isIOS() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
+
+/* ---------------------------------------------------------------- saklama (yalnızca bu telefonda) */
+function pack(d) {
+  return JSON.stringify({ sema: 1, k: d.kayitlar.map(function (r) { return [r.date, r.day].concat(r.apts); }), t: d.tahminler,
+                          g: d.geri_cekilen || [], a: d.ayarlar || {}, m: d.meta || {} });
+}
+function unpack(s) {
+  var o = JSON.parse(s);
+  if (!o || o.sema !== 1 || !Array.isArray(o.k)) throw new Error("biçim");
+  return { kayitlar: o.k.map(function (r) { return { date: r[0], day: r[1], apts: r.slice(2, 8) }; }), tahminler: o.t || [],
+           geri_cekilen: o.g || [], ayarlar: o.a || {}, meta: o.m || {} };
+}
+function save() {
+  try { localStorage.setItem(KEY, pack(D)); return true; }
+  catch (e) { alert("Veri telefona kaydedilemedi (depolama dolu ya da kapalı olabilir). Yedek alın.\n" + e); return false; }
+}
+function load() {
+  try { var s = localStorage.getItem(KEY); return s ? unpack(s) : null; } catch (e) { return null; }
+}
+function lastDate() { return D.kayitlar.length ? D.kayitlar[D.kayitlar.length - 1].date : null; }
+function target() { return M.nextWorkDate(lastDate(), todayIso()); }
+function pending() {
+  var t = target(), i, p;
+  for (i = D.tahminler.length - 1; i >= 0; i--) { p = D.tahminler[i]; if (p.actual == null && p.target_date === t.date) return p; }
+  return null;
+}
+function methodOf(p) { return p.yontem_surumu || "klasik"; }
+function timing(p) {                        // "once" | "ayni_gun" | "sonra"
+  if (p.zamanlama === "once" || p.zamanlama === "ayni_gun" || p.zamanlama === "sonra") return p.zamanlama;
+  if (p.gec) return "sonra";
+  var m = String(p.made_at).slice(0, 10);
+  return m < p.target_date ? "once" : (m === p.target_date ? "ayni_gun" : "sonra");
+}
+function isLate(p) { return timing(p) === "sonra"; }
+function isSameDay(p) { return timing(p) === "ayni_gun"; }
+
+function resolved() { return D.tahminler.filter(function (p) { return p.actual != null && p.hits != null; }); }
+
+/* ---------------------------------------------------------------- şans hesabı (hipergeometrik) */
+function comb(n, k) { var r = 1, i; for (i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); }
+var PMF = (function () { var t = comb(60, 6), o = [], h; for (h = 0; h <= 6; h++) o.push(comb(6, h) * comb(54, 6 - h) / t); return o; })();
+function tails(n, H) {                      // n çekilişte toplam isabet: P(X ≥ H), P(X ≤ H)
+  var dist = [1], i, a, b, nx, ge = 0, le = 0;
+  for (i = 0; i < n; i++) {
+    nx = new Array(dist.length + 6).fill(0);
+    for (a = 0; a < dist.length; a++) for (b = 0; b <= 6; b++) nx[a + b] += dist[a] * PMF[b];
+    dist = nx;
+  }
+  for (i = 0; i < dist.length; i++) { if (i >= H) ge += dist[i]; if (i <= H) le += dist[i]; }
+  return { ge: ge, le: le };
+}
+function tally(list) {
+  var n = list.length, H = 0;
+  list.forEach(function (p) { H += p.hits; });
+  var t = n ? tails(n, H) : { ge: 1, le: 1 };
+  return { n: n, hits: H, exp: 0.6 * n, ge: t.ge, le: t.le };
+}
+
+/* ---------------------------------------------------------------- hesaplama (Web Worker; olmazsa aynı iş parçacığı) */
+function showBusy(txt) { $("busytxt").textContent = txt; $("busybar").style.width = "0"; $("busy").classList.add("on"); }
+function hideBusy() { $("busy").classList.remove("on"); }
+function compute(done, fail, label) {
+  var recs = D.kayitlar, settings = D.ayarlar, id = ++seq, finished = false;
+  showBusy(label || "Tahmin hesaplanıyor…");
+  var wd = null;
+  function ok(r) { if (finished) return; finished = true; clearTimeout(wd); hideBusy(); done(r); }
+  function err(m) { if (finished) return; finished = true; clearTimeout(wd); hideBusy(); fail(m); }
+  function sync() {
+    setTimeout(function () { try { ok(M.hesapla(recs, settings)); } catch (e) { err(String(e && e.message || e)); } }, 60);
+  }
+  try { if (!worker && window.Worker) worker = new Worker("motor.js"); } catch (e) { worker = null; }
+  if (!worker) return sync();
+  worker.onmessage = function (e) {
+    var d = e.data || {};
+    if (d.id !== id) return;
+    if (d.ilerleme != null) $("busybar").style.width = Math.round(100 * d.ilerleme) + "%";
+    else if (d.sonuc) ok(d.sonuc);
+    else err(d.hata || "bilinmeyen hata");
+  };
+  worker.onerror = function () { worker = null; sync(); };
+  wd = setTimeout(function () {                // 45 sn içinde yanıt yoksa: Worker'ı bırak, burada hesapla
+    if (finished) return;
+    try { worker.terminate(); } catch (e) {}
+    worker = null; sync();
+  }, 45000);
+  worker.postMessage({ id: id, recs: recs, settings: settings });
+}
+function keepBacktest(r) {
+  if (!r.backtest) return;
+  try {
+    localStorage.setItem(KEY_BT, JSON.stringify({ n: r.n_history, yontem: r.method, test_ortalama: r.backtest.means.unified.test,
+      test_sayisi: r.backtest.config.test_trials, dogrulama_ortalama: r.backtest.means.unified.val, ms: r.ms }));
+  } catch (x) {}
+}
+/* Öz denetim: masaüstünde dondurulmuş bekleyen altılıyı bu telefonun motoru AYNEN yeniden buluyor mu?
+   Dondurulmuş altılı hiçbir durumda değişmez; yalnızca sonuç (uyuştu / uyuşmadı) kaydedilir. */
+function selfCheck(cb) {
+  var p = pending();
+  if (!p || p.kaynak === "telefon" || p.n_history !== D.kayitlar.length) return cb();
+  compute(function (r) {
+    var same = r.target_date === p.target_date && r.method === methodOf(p) && r.top6.join(",") === p.top6.join(",");
+    D.meta = D.meta || {};
+    D.meta.oz_denetim = { an: new Date().toISOString(), tahmin_id: p.id, hedef: p.target_date, uyustu: same, motor: r.motor, ms: r.ms,
+                          bulunan: same ? null : r.top6 };
+    if (same) keepBacktest(r);
+    save(); cb();
+  }, function (m) {
+    D.meta = D.meta || {};
+    D.meta.oz_denetim = { an: new Date().toISOString(), tahmin_id: p.id, hedef: p.target_date, uyustu: null, hata: m };
+    save(); cb();
+  }, "Masaüstü hesabıyla karşılaştırılıyor…");
+}
+/* Sıradaki hedef için tahmin yoksa (ya da başka bir geçmişe aitse) üretir ve günlüğe yazar. */
+function ensurePrediction(cb) {
+  var p = pending();
+  if (p && p.n_history === D.kayitlar.length) return cb(null);
+  compute(function (r) {
+    if (p) {                                     // eski geçmişle üretilmiş bekleyen tahmin: silinmez, geri çekilir
+      D.tahminler = D.tahminler.filter(function (x) { return x !== p; });
+      p.geri_cekildi = new Date().toISOString();
+      D.geri_cekilen = (D.geri_cekilen || []).concat([p]);
+    }
+    var id = 0;
+    D.tahminler.forEach(function (x) { if (x.id > id) id = x.id; });
+    (D.geri_cekilen || []).forEach(function (x) { if (x.id > id) id = x.id; });
+    var now = todayIso();
+    var e = { id: id + 1, made_at: new Date().toISOString(), n_history: r.n_history, target_date: r.target_date, target_day: r.target_day,
+              top6: r.top6, actual: null, hits: null, kaynak: "telefon", motor: r.motor,
+              zamanlama: now < r.target_date ? "once" : (now === r.target_date ? "ayni_gun" : "sonra") };
+    if (r.method !== "klasik") e.yontem_surumu = r.method;
+    D.tahminler.push(e);
+    keepBacktest(r);
+    save();
+    cb(null);
+  }, function (m) { cb(m); });
+}
+
+/* ---------------------------------------------------------------- GÖRÜNÜM: Tahmin */
+function calendarLine(t) {
+  var d = daysBetween(todayIso(), t.date);
+  if (d > 1) return "Çekilişe " + d + " gün var.";
+  if (d === 1) return "Çekiliş yarın.";
+  if (d === 0) return "Çekiliş <b>bugün</b> — sonuç açıklanınca “Sonuç Gir”e dokunun.";
+  return "Çekiliş tarihi <b>geçti</b> (" + (-d) + " gün önce) — sonucu girin; sıradaki tahmin o zaman üretilir.";
+}
+function renderTahmin(errMsg) {
+  var el = $("v-tahmin");
+  if (!D) { el.innerHTML = welcomeHtml(); bindWelcome(); return; }
+  var t = target(), p = pending(), h = "";
+  h += '<div class="card"><h2>SIRADAKİ ÇEKİLİŞ İÇİN TEK TAHMİN</h2>';
+  h += '<div class="big">' + esc(trGun(t.date)) + "</div>";
+  h += '<div class="small mut">' + calendarLine(t) + "</div>";
+  if (p && p.n_history === D.kayitlar.length) {
+    h += '<div class="balls" id="six">' + p.top6.map(function (a) { return '<div class="ball">' + a + "</div>"; }).join("") + "</div>";
+    h += '<div class="small mut">' + p.n_history + " kayıtla <b style=\"color:var(--txt)\">" + esc(localStamp(p.made_at)) + "</b> anında kaydedildi" +
+         ". Sonuç girildiğinde yalnızca bu altılı puanlanır; sonradan değiştirilemez.</div>";
+    if (isLate(p)) h += '<div class="note warn">† <b>Geç kayıt</b>: bu tahmin, çekiliş tarihi geçtikten sonra üretildi; karnede ayrı sayılır.</div>';
+    else if (isSameDay(p)) h += '<div class="note warn">‡ Bu tahmin <b>çekiliş günü</b> kaydedildi; çekilişten önce mi sonra mı olduğu saatten anlaşılamaz, karnede ayrı sayılır.</div>';
+    var oz = D.meta && D.meta.oz_denetim;
+    if (oz && oz.tahmin_id === p.id && oz.uyustu === true)
+      h += '<div class="note ok">✓ Bu telefon, masaüstünde dondurulan altılıyı aynı kayıtlardan <b>aynen yeniden hesapladı</b> (' + num(oz.ms / 1000, 1) + " sn).</div>";
+    else if (oz && oz.tahmin_id === p.id && oz.uyustu === false)
+      h += '<div class="note bad">Bu telefonun hesabı masaüstünde dondurulan altılıdan <b>farklı</b> çıktı (' + oz.bulunan.join(" · ") + "). Geçerli olan yukarıdaki dondurulmuş altılıdır; lütfen bunu bildirin.</div>";
+    var y = D.ayarlar && D.ayarlar.yontem;
+    if (methodOf(p) === "tek-sayim") h += '<div class="note">⚙ <b>Düzeltilmiş yöntem</b>: her sinyal bir kez sayılır; tahmin yeni sonuçlara göre değişir.</div>';
+    else if (y && y.ad === "tek-sayim" && y.gecerli_hedef && t.date < y.gecerli_hedef)
+      h += '<div class="note">⚙ Bu tahmin <b>ilk yöntemle</b> donduruldu ve değişmez. <b>' + esc(tr(y.gecerli_hedef)) + "</b> çekilişinden itibaren <b>düzeltilmiş yöntem</b> kullanılır.</div>";
+    h += '<div class="note warn">Rastgele seçime üstünlüğü <b>kanıtlanmamıştır</b>: beklenen isabet 0,60/6 (hiç tutmama %51,6 · 1 tutma %37,9 · 2 ve üzeri %10,5).</div>';
+    h += '<button class="btn" id="b-gir">Çekiliş sonucunu gir</button>';
+  } else {
+    h += '<div class="note ' + (errMsg ? "bad" : "") + '">' + (errMsg ? "Tahmin üretilemedi: " + esc(errMsg) : "Tahmin henüz üretilmedi.") + "</div>";
+    h += '<button class="btn" id="b-uret">Tahmini üret</button>';
+  }
+  h += "</div>";
+  // son sonuçlanan tahmin
+  var rs = resolved();
+  if (rs.length) {
+    var q = rs[rs.length - 1], hs = setOf(q.actual);
+    h += '<div class="card"><h2>SON ÇEKİLİŞ</h2><div class="hhead"><b>' + esc(trGun(q.target_date)) + '</b><span class="hits h' + Math.min(q.hits, 2) + '">' + q.hits + "/6</span></div>";
+    h += '<div class="xs mut" style="margin-bottom:4px">Tahmin</div>' + mini(q.top6, hs);
+    h += '<div class="xs mut" style="margin:8px 0 4px">Çıkan</div>' + mini(q.actual, setOf(q.top6)) + "</div>";
+  }
+  // geriye dönük test özeti
+  var bt = null;
+  try { bt = JSON.parse(localStorage.getItem(KEY_BT) || "null"); } catch (e) {}
+  if (!bt && D.meta && D.meta.backtest) bt = D.meta.backtest;
+  if (bt && bt.n === D.kayitlar.length && p && methodOf(p) === bt.yontem) {
+    var se = Math.sqrt(0.6 * 0.9 * (54 / 59) / bt.test_sayisi);
+    h += '<div class="card"><h2>GERİYE DÖNÜK TEST</h2><div class="small">Bu yöntem, ağırlıkların hiç görmediği son <b>' + bt.test_sayisi +
+         "</b> çekilişte çekiliş başına ortalama <b>" + num(bt.test_ortalama, 2) + "</b> isabet aldı. Şans: <b>0,60 ± " + num(se, 2) +
+         "</b>. " + (Math.abs(bt.test_ortalama - 0.6) <= 2 * se ? "Fark şans payının içinde — <b>şanstan ayırt edilemiyor</b>." : "Fark şans payının dışında görünüyor; tek başına kanıt sayılmaz.") + "</div></div>";
+  }
+  el.innerHTML = h;
+  if ($("b-gir")) $("b-gir").onclick = function () { go("gir"); };
+  if ($("b-uret")) $("b-uret").onclick = function () { ensurePrediction(function (m) { renderAll(m); }); };
+}
+var HERE_OK = false;                         // iPhone'da ana ekrana eklemeden (Safari'de) kullanmayı kullanıcı kendisi seçti
+function inSafariTab() { return isIOS() && !isStandalone(); }
+function welcomeHtml() {
+  if (inSafariTab() && !HERE_OK) {
+    return '<div class="card"><h2>KURULUM</h2><div class="big">Önce ana ekrana ekleyin</div>' +
+      '<div class="small mut">Uygulama ana ekrana eklenince telefonda kalır ve internetsiz çalışır. Veriyi eklemeden <b style="color:var(--txt)">sonra</b>, ana ekrandaki simgeden açıp yükleyeceksiniz.</div>' +
+      '<ol class="steps"><li>Safari’nin alt çubuğundaki <b>Paylaş</b> düğmesine dokunun (kare içinden yukarı çıkan ok).</li>' +
+      "<li>Açılan listeyi aşağı kaydırıp <b>Ana Ekrana Ekle</b>’ye dokunun.</li><li>Sağ üstteki <b>Ekle</b>’ye dokunun.</li>" +
+      "<li>Safari’yi kapatın; ana ekranda oluşan <b>Kapıcı</b> simgesine dokunun.</li></ol>" +
+      '<div class="note">“Ana Ekrana Ekle” listede yoksa en alttaki <b>Eylemleri Düzenle</b>’den ekleyin. Bu sayfa başka bir uygulamanın içinde açıldıysa (WhatsApp, Mail…) önce <b>Safari’de açın</b>.</div>' +
+      '<button class="btn sec" id="b-here">Ana ekrana eklemeden burada kullan</button></div>';
+  }
+  var h = '<div class="card"><h2>HOŞ GELDİNİZ</h2><div class="big">Verinizi yükleyin</div>' +
+    '<div class="small mut">Uygulama tamamen bu telefonda çalışır; kayıtlarınız hiçbir yere gönderilmez. Başlamak için veri dosyanızı (<b style="color:var(--txt)">kapici-telefon-verisi.json</b>) seçin.</div>';
+  if (inSafariTab())
+    h += '<div class="note warn">Safari’de kullanıyorsunuz: burada yüklenen veri ana ekran uygulamasına <b>geçmez</b> ve iPhone, 7 gün açılmayan Safari verisini silebilir.</div>';
+  h += '<button class="btn" id="b-imp0">Veri dosyasını seç</button>';
+  h += '<div class="note">Dosyayı telefona indirdiyseniz <b>Dosyalar › İndirilenler</b> klasöründedir (iCloud Drive ya da iPhone’umda altında).</div></div>';
+  return h;
+}
+function bindWelcome() {
+  if ($("b-imp0")) $("b-imp0").onclick = function () { $("file").click(); };
+  if ($("b-here")) $("b-here").onclick = function () { HERE_OK = true; renderTahmin(); };
+}
+
+/* ---------------------------------------------------------------- GÖRÜNÜM: Sonuç Gir */
+function saveDraft() {
+  try { localStorage.setItem(KEY_DRAFT, JSON.stringify({ n: D.kayitlar.length, date: $("g-date").value, sel: sel, an: Date.now() })); } catch (e) {}
+}
+function loadDraft() {                       // yalnızca aynı kayıt sayısı için ve 6 saatten yeniyse
+  try {
+    var d = JSON.parse(localStorage.getItem(KEY_DRAFT) || "null");
+    if (d && d.n === D.kayitlar.length && Date.now() - d.an < 6 * 3600000 && Array.isArray(d.sel)) return d;
+  } catch (e) {}
+  return null;
+}
+function clearDraft() { try { localStorage.removeItem(KEY_DRAFT); } catch (e) {} }
+function renderGir() {
+  var el = $("v-gir");
+  if (!D) { el.innerHTML = '<div class="card"><div class="note">Önce veri yükleyin (Tahmin ya da Veri sekmesi).</div></div>'; return; }
+  var t = target(), h = '<div class="card"><h2>ÇEKİLİŞ SONUCUNU GİR</h2>';
+  h += '<label class="f" for="g-date">Çekiliş tarihi</label><input type="date" id="g-date" value="' + t.date + '">';
+  h += '<div class="small mut" id="g-hint" style="margin-top:6px"></div>';
+  h += '<label class="f" style="margin-top:14px">Çıkan 6 daire — <b id="g-cnt" style="color:var(--txt)">0</b>/6 seçildi</label><div class="grid" id="g-grid">';
+  for (var a = 1; a <= 60; a++) h += '<button class="cell" data-a="' + a + '">' + a + "</button>";
+  h += '</div><div class="actions"><div class="small mut">Seçilen: <b id="g-sel" style="color:var(--txt)">—</b></div>' +
+       '<div class="row"><button class="btn sec" id="g-clr">Temizle</button><button class="btn green" id="g-save" disabled>Kaydet</button></div></div></div>';
+  el.innerHTML = h;
+  sel = [];
+  var dr = loadDraft();
+  if (dr) {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(dr.date || "")) $("g-date").value = dr.date;
+    dr.sel.forEach(function (a) {
+      var b = el.querySelector('.cell[data-a="' + (+a) + '"]');
+      if (b && sel.length < 6 && sel.indexOf(+a) < 0) { sel.push(+a); b.classList.add("sel"); }
+    });
+  }
+  $("g-grid").onclick = function (e) {
+    var b = e.target.closest ? e.target.closest(".cell") : null;
+    if (!b) return;
+    var a = +b.getAttribute("data-a"), i = sel.indexOf(a);
+    if (i >= 0) { sel.splice(i, 1); b.classList.remove("sel"); }
+    else if (sel.length < 6) { sel.push(a); b.classList.add("sel"); }
+    updGir();
+  };
+  $("g-clr").onclick = function () { sel = []; [].forEach.call(el.querySelectorAll(".cell.sel"), function (b) { b.classList.remove("sel"); }); updGir(); };
+  $("g-date").onchange = updGir;
+  $("g-save").onclick = askSave;
+  updGir();
+}
+function checkEntry(date, apts) {
+  var out = { error: null, warn: null }, t = target(), last = lastDate();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(dObj(date))) { out.error = "Tarihi seçin."; return out; }
+  if (M.dayIndexOf(date) === null) { out.error = tr(date) + " " + GUN[dObj(date).getUTCDay()] + " — çekiliş günü değil. Çekilişler Salı, Perşembe ve Pazar günleri yapılır."; return out; }
+  if (date > todayIso()) { out.error = tr(date) + " henüz gelmedi (bugün " + tr(todayIso()) + "). Sonuç, çekiliş yapılmadan girilemez."; return out; }
+  if (last && date <= last) { out.error = (date === last ? tr(last) + " çekilişi zaten kayıtlı." : "Yeni kayıt, son kayıttan (" + tr(last) + ") önce olamaz."); return out; }
+  if (date !== t.date) {
+    var k = 0, x = t.date;
+    while (x < date) { k++; x = M.nextWorkDate(x).date; }
+    out.warn = "Sıradaki çekiliş " + trGun(t.date) + " idi; " + tr(date) + " seçildi → aradaki " + k + " çekilişin sonucu girilmemiş olur ve " + tr(t.date) + " tahmini puanlanmaz.";
+  }
+  if (apts && (apts.length !== 6)) out.error = "6 daire seçin.";
+  return out;
+}
+function updGir() {
+  var date = $("g-date").value, c = checkEntry(date, null), hint = $("g-hint");
+  $("g-cnt").textContent = sel.length;
+  $("g-sel").textContent = sel.length ? sel.slice().sort(function (a, b) { return a - b; }).join(" · ") : "—";
+  $("g-save").textContent = sel.length === 6 ? "Kaydet" : "Kaydet (" + sel.length + "/6)";
+  if (c.error) { hint.innerHTML = '<span style="color:#fca5a5">' + esc(c.error) + "</span>"; }
+  else if (c.warn) { hint.innerHTML = '<span style="color:#fcd34d">' + esc(c.warn) + "</span>"; }
+  else { hint.textContent = trGun(date) + " — sıradaki çekiliş."; }
+  $("g-save").disabled = !!c.error || sel.length !== 6;
+  saveDraft();
+}
+function askSave() {
+  var date = $("g-date").value, apts = sel.slice().sort(function (a, b) { return a - b; }), c = checkEntry(date, apts);
+  if (c.error) return;
+  var h = "<h3>Doğru mu?</h3><div class=\"small mut\">Kaydedince tahmin puanlanır ve sıradaki tahmin üretilir.</div>" +
+    '<div class="kv" style="margin-top:10px"><span>Çekiliş</span><span>' + esc(trGun(date)) + "</span></div>" +
+    '<div style="margin:10px 0 4px" class="xs mut">Çıkan daireler</div><div class="balls">' + apts.map(function (a) { return '<div class="ball">' + a + "</div>"; }).join("") + "</div>";
+  if (c.warn) h += '<div class="note warn">' + esc(c.warn) + "</div>";
+  h += '<button class="btn green" id="s-yes">Evet, kaydet</button><button class="btn sec" id="s-no">Düzelt</button>';
+  sheet(h);
+  $("s-no").onclick = closeSheet;
+  $("s-yes").onclick = function () { closeSheet(); doSave(date, apts); };
+}
+function doSave(date, apts) {
+  if (saving || checkEntry(date, apts).error) return;      // çift dokunuş / yinelenen kayıt koruması
+  saving = true;
+  try { localStorage.setItem(KEY_PREV, pack(D)); } catch (e) {}
+  var p = pending(), scored = null, as = setOf(apts);
+  if (p && p.target_date === date) {
+    p.actual = apts.slice(); p.hits = p.top6.filter(function (a) { return as[a]; }).length; p.resolved_at = new Date().toISOString();
+    scored = p;
+  } else if (p) { p.atlandi = true; }
+  D.kayitlar.push({ date: date, day: M.dayIndexOf(date), apts: apts.slice() });
+  if (!save()) { saving = false; return; }
+  clearDraft();
+  ensurePrediction(function (m) {
+    saving = false;
+    renderAll(m);
+    var np = pending(), h = "<h3>Kaydedildi</h3>";
+    if (scored) {
+      h += '<div class="hhead"><b>' + esc(trGun(date)) + '</b><span class="hits h' + Math.min(scored.hits, 2) + '">' + scored.hits + "/6 isabet</span></div>" +
+           '<div class="xs mut" style="margin-bottom:4px">Tahmin</div>' + mini(scored.top6, as) +
+           '<div class="xs mut" style="margin:8px 0 4px">Çıkan</div>' + mini(apts, setOf(scored.top6));
+    } else h += '<div class="note">' + esc(tr(date)) + " kaydı eklendi; bu çekiliş için önceden kaydedilmiş tahmin yoktu, puanlama yapılmadı.</div>";
+    if (np && !m) {
+      h += '<div style="margin-top:16px" class="xs mut">SIRADAKİ TAHMİN — ' + esc(trGun(np.target_date)) + '</div><div class="balls">' +
+           np.top6.map(function (a) { return '<div class="ball">' + a + "</div>"; }).join("") + "</div>";
+      if (isLate(np)) h += '<div class="note warn">† Bu çekilişin tarihi geçmiş; tahmin <b>geç kayıt</b> olarak işaretlendi.</div>';
+      else if (isSameDay(np)) h += '<div class="note warn">‡ Bu çekiliş bugün; tahmin <b>çekiliş günü kaydı</b> olarak işaretlendi.</div>';
+      h += '<div class="note">Veri yalnızca bu telefonda durur — <b>Veri › Yedek al</b> ile yedeklemeyi unutmayın.</div>';
+    } else if (m) h += '<div class="note bad">Sıradaki tahmin üretilemedi: ' + esc(m) + ". Uygulamayı yeniden açınca tekrar denenir.</div>";
+    h += '<button class="btn" id="s-ok">Tamam</button>';
+    sheet(h);
+    $("s-ok").onclick = function () { closeSheet(); go("tahmin"); };
+  });
+}
+
+/* ---------------------------------------------------------------- GÖRÜNÜM: Geçmiş */
+function krow(id, label, t, tot) {
+  return '<tr id="kt-' + id + '"' + (tot ? ' class="tot"' : "") + "><td>" + label + "</td><td>" + t.n + "</td><td>" + t.hits + "</td><td>" + num(t.exp, 1) + "</td></tr>";
+}
+function renderGecmis() {
+  var el = $("v-gecmis");
+  if (!D) { el.innerHTML = '<div class="card"><div class="note">Henüz veri yok.</div></div>'; return; }
+  var rs = resolved(), all = tally(rs), h = '<div class="card"><h2>KARNE — TAHMİN / GERÇEKLEŞEN</h2>';
+  if (!rs.length) h += '<div class="note">Henüz sonuçlanmış tahmin yok.</div>';
+  else {
+    var early = rs.filter(function (p) { return timing(p) === "once"; }), same = rs.filter(isSameDay), late = rs.filter(isLate);
+    var kl = rs.filter(function (p) { return methodOf(p) === "klasik"; }), ts = rs.filter(function (p) { return methodOf(p) === "tek-sayim"; });
+    h += '<div class="small" id="kt-ozet">Sonuçlanan <b>' + all.n + "</b> tahminde toplam <b>" + all.hits + "</b> isabet; rastgele seçimin beklentisi <b>" + num(all.exp, 1) +
+         "</b>. Rastgele seçimle en az " + all.hits + " isabet alma olasılığı <b>" + pct(all.ge) + "</b> (en çok " + all.hits + ": " + pct(all.le) + ").</div>";
+    h += '<table class="kt"><tr><th></th><th>Tahmin</th><th>İsabet</th><th>Şans</th></tr>' + krow("once", "Çekilişten önce", tally(early)) +
+         (same.length ? krow("ayni", "Çekiliş günü (‡)", tally(same)) : "") + (late.length ? krow("gec", "Geç kayıt (†)", tally(late)) : "") +
+         krow("top", "Toplam", all, true);
+    if (ts.length) h += krow("ilk", "İlk yöntem", tally(kl)) + krow("duz", "Düzeltilmiş yöntem (⚙)", tally(ts));
+    h += "</table>";
+    h += '<div class="note">“Şans” sütunu, rastgele altılıların aynı sayıda çekilişte beklenen isabetidir. Bu kadar az çekiliş ne başarı ne başarısızlık kanıtıdır. ' +
+         "† = tahmin, çekilişten sonra ya da sonucu bilinirken üretildi" + (same.length ? "; ‡ = çekiliş günü üretildi (önce mi sonra mı, saatten anlaşılamaz)" : "") + ".</div>";
+  }
+  h += "</div>";
+  var list = D.tahminler.slice().reverse(), shown = histAll ? list : list.slice(0, 15);
+  h += '<div class="card"><h2>TAHMİNLER (yeniden eskiye)</h2>';
+  shown.forEach(function (p) {
+    var done = p.actual != null, as = setOf(p.actual);
+    h += '<div class="hrow"><div class="hhead"><span><b>' + esc(tr(p.target_date)) + "</b>" + (isLate(p) ? '<span class="tag l">†</span>' : "") +
+         (isSameDay(p) ? '<span class="tag l">‡</span>' : "") + (methodOf(p) === "tek-sayim" ? '<span class="tag m">⚙</span>' : "") + "</span>" +
+         (done ? '<span class="hits h' + Math.min(p.hits, 2) + '">' + p.hits + "/6</span>" : '<span class="mut small">' + (p.atlandi ? "sonuç girilmedi" : "bekliyor") + "</span>") + "</div>";
+    h += '<div class="pr"><span class="lb">Tahmin</span>' + mini(p.top6, done ? as : null) + "</div>";
+    if (done) h += '<div class="pr"><span class="lb">Çıkan</span>' + mini(p.actual, setOf(p.top6)) + "</div>";
+    h += "</div>";
+  });
+  if (!histAll && list.length > shown.length) h += '<button class="btn sec" id="h-all">Tümünü göster (' + list.length + ")</button>";
+  h += "</div>";
+  el.innerHTML = h;
+  if ($("h-all")) $("h-all").onclick = function () { histAll = true; renderGecmis(); };
+}
+
+/* ---------------------------------------------------------------- çevrimdışı kullanım hazır mı? */
+var OFF = null;                              // null: bilinmiyor · true: hazır · false: hazır değil
+function checkOffline() {
+  var before = OFF;
+  function done(v) { OFF = v; if (v !== before && view === "veri") renderVeri(); }
+  if (!("serviceWorker" in navigator) || !window.caches) return done(false);
+  navigator.serviceWorker.getRegistration().then(function (r) {
+    if (!r || !r.active) return done(false);
+    return caches.keys().then(function (ks) {
+      ks = ks.filter(function (k) { return k.indexOf("kapici-") === 0; });
+      if (!ks.length) return done(false);
+      return caches.open(ks[ks.length - 1]).then(function (c) { return c.keys(); }).then(function (q) { done(q.length >= 7); });
+    });
+  }).catch(function () { done(false); });
+}
+
+/* ---------------------------------------------------------------- GÖRÜNÜM: Veri */
+function renderVeri() {
+  var el = $("v-veri"), h = "";
+  if (D) {
+    var n = D.kayitlar.length, prevOk = false;
+    try { var s = localStorage.getItem(KEY_PREV); if (s) prevOk = unpack(s).kayitlar.length === n - 1; } catch (e) {}
+    h += '<div class="card"><h2>VERİ</h2>' +
+      '<div class="kv"><span>Kayıt</span><span>' + n + "</span></div>" +
+      '<div class="kv"><span>İlk / son kayıt</span><span>' + esc(tr(D.kayitlar[0].date)) + " → " + esc(tr(lastDate())) + "</span></div>" +
+      '<div class="kv"><span>Tahmin günlüğü</span><span>' + D.tahminler.length + "</span></div>" +
+      '<div class="kv"><span>Yöntem</span><span>' + esc(methodLine()) + "</span></div>" +
+      '<div class="kv"><span>Son yedek</span><span>' + (D.meta && D.meta.son_yedek ? esc(localStamp(D.meta.son_yedek.an)) + " · " + D.meta.son_yedek.kayit + " kayıt" +
+        (D.meta.son_yedek.kayit < n ? ' <span style="color:#fcd34d">(eski)</span>' : "") : '<span style="color:#fcd34d">hiç alınmadı</span>') + "</span></div>" +
+      (D.meta && D.meta.oz_denetim ? '<div class="kv"><span>Masaüstüyle öz denetim</span><span>' +
+        (D.meta.oz_denetim.uyustu === true ? '<span style="color:#86efac">✓ aynı altılı</span>' : (D.meta.oz_denetim.uyustu === false ? '<span style="color:#fca5a5">farklı</span>' : "yapılamadı")) +
+        " · " + esc(tr(D.meta.oz_denetim.hedef)) + "</span></div>" : "") +
+      '<button class="btn" id="d-exp">Yedek al (dosya)</button>' +
+      '<div class="note">Veriler yalnızca bu telefonda durur. iPhone, uzun süre açılmayan ya da silinen uygulamaların verisini kaldırabilir. <b>Her sonuç girişinden sonra yedek alın</b> (Dosyalar’a ya da kendinize gönderin).</div>' +
+      (inSafariTab() ? '<div class="note warn">Uygulamayı <b>Safari’de</b> kullanıyorsunuz. iPhone, 7 gün açılmayan Safari verisini silebilir; ana ekrana ekleyip veriyi orada yüklemeniz önerilir.</div>' : "") +
+      '<button class="btn sec" id="d-imp">Dosyadan yükle (mevcut verinin yerine)</button>' +
+      '<button class="btn sec" id="d-undo"' + (prevOk ? "" : " disabled") + ">Son kaydı geri al</button></div>";
+    h += '<div class="card"><h2>SON KAYITLAR</h2><table><tr><th>#</th><th>Tarih</th><th>Daireler</th></tr>';
+    for (var i = n - 1; i >= Math.max(0, n - 8); i--) h += "<tr><td>" + (i + 1) + "</td><td>" + esc(tr(D.kayitlar[i].date)) + "</td><td>" + D.kayitlar[i].apts.join(" · ") + "</td></tr>";
+    h += "</table></div>";
+  } else {
+    h += '<div class="card"><h2>VERİ</h2><div class="note">Henüz veri yok.</div><button class="btn" id="d-imp">Veri dosyasını seç</button></div>';
+  }
+  h += '<div class="card"><h2>BU UYGULAMA</h2><div class="small mut">Her çekiliş için <b style="color:var(--txt)">tek bir altılı</b> üretir, çekilişten önce kaydeder, sonuç girilince puanlar. ' +
+       "Hesap telefonda yapılır; internet gerekmez. Yöntem: 11 istatistiksel model + 716 formül, tek birleşik havuz — masaüstü sürümüyle aynı motor.</div>" +
+       '<div class="note warn">Tahminlerin rastgele seçimden daha başarılı olduğu <b>kanıtlanmamıştır</b>. Uygulama bunu her çekilişte şansla karşılaştırarak gösterir.</div>' +
+       '<div class="kv" style="margin-top:10px"><span>İnternetsiz kullanım</span><span id="d-off">' + (OFF === true ? '<span style="color:#86efac">✓ hazır</span>' :
+         (OFF === false ? '<span style="color:#fcd34d">hazır değil</span>' : "denetleniyor…")) + "</span></div>" +
+       (OFF === false ? '<div class="xs mut">İnternet açıkken uygulamayı kapatıp yeniden açın; dosyalar telefona kaydedilince burada “hazır” yazar.</div>' : "") +
+       '<div class="xs mut" style="margin-top:10px">Uygulama ' + esc(UYG) + " · motor " + esc(M.SURUM) + (isStandalone() ? " · ana ekran uygulaması" : " · tarayıcı") + "</div></div>";
+  el.innerHTML = h;
+  if ($("d-exp")) { $("d-exp").onclick = exportFile; prepareExport(); }
+  if ($("d-imp")) $("d-imp").onclick = function () { $("file").click(); };
+  if ($("d-undo")) $("d-undo").onclick = askUndo;
+  checkOffline();
+}
+function methodLine() {
+  var y = D.ayarlar && D.ayarlar.yontem, t = target();
+  if (!y || y.ad !== "tek-sayim") return "ilk yöntem";
+  if (y.gecerli_hedef && t.date < y.gecerli_hedef) return "ilk → düzeltilmiş (" + tr(y.gecerli_hedef) + ")";
+  return "düzeltilmiş (⚙)";
+}
+function askUndo() {
+  var prev;
+  try { prev = unpack(localStorage.getItem(KEY_PREV)); } catch (e) { return; }
+  var cur = D.kayitlar[D.kayitlar.length - 1];
+  sheet("<h3>Son kayıt geri alınsın mı?</h3><div class=\"small mut\">Yanlış girilen sonucu düzeltmek içindir.</div>" +
+    '<div class="kv" style="margin-top:10px"><span>Silinecek kayıt</span><span>#' + D.kayitlar.length + " · " + esc(tr(cur.date)) + "</span></div>" +
+    '<div style="margin:8px 0">' + mini(cur.apts) + "</div>" +
+    '<div class="note warn">Bu kayıtla puanlanan tahmin yeniden “bekliyor” olur; bu kayıttan sonra üretilen tahmin silinir. Önceki tahminin kayıt anı değişmez.</div>' +
+    '<button class="btn red" id="u-yes">Evet, geri al</button><button class="btn sec" id="u-no">Vazgeç</button>');
+  $("u-no").onclick = closeSheet;
+  $("u-yes").onclick = function () {
+    var keep = {}, now = new Date().toISOString();
+    prev.tahminler.forEach(function (p) { keep[p.id] = 1; });
+    prev.geri_cekilen = (D.geri_cekilen || []).concat(D.tahminler.filter(function (p) { return !keep[p.id]; })
+                          .map(function (p) { p.geri_alindi = now; return p; }));
+    D = prev; save(); clearDraft();
+    try { localStorage.removeItem(KEY_PREV); localStorage.removeItem(KEY_BT); } catch (e) {}
+    closeSheet(); renderAll(); go("tahmin");
+  };
+}
+
+/* ---------------------------------------------------------------- yedek: dışa / içe aktarma */
+function fingerprintText(recs, preds) {
+  var L = recs.map(function (r) { return "K|" + r.date + "|" + r.day + "|" + r.apts.join(","); });
+  preds.forEach(function (p) {
+    L.push("T|" + p.id + "|" + p.target_date + "|" + p.top6.join(",") + "|" + (p.actual ? p.actual.join(",") : "-") + "|" +
+           (p.hits != null ? p.hits : "-") + "|" + p.made_at + "|" + p.n_history + "|" + (p.yontem_surumu || "klasik"));
+  });
+  return L.join("\n");
+}
+function sha256(text) {
+  if (!(window.crypto && crypto.subtle && window.TextEncoder)) return Promise.resolve(null);
+  return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function (buf) {
+    return [].map.call(new Uint8Array(buf), function (b) { return (b < 16 ? "0" : "") + b.toString(16); }).join("");
+  }).catch(function () { return null; });
+}
+function exportObj(fp) {
+  var p = pending();
+  return { uygulama: "akilli-kapici-telefon", sema: 1, olusturma: new Date().toISOString(), kaynak: "telefon uygulaması " + UYG,
+    ozet: { kayit: D.kayitlar.length, ilk_kayit: D.kayitlar[0].date, son_kayit: lastDate(), tahmin: D.tahminler.length,
+            bekleyen: p ? { id: p.id, hedef: p.target_date, altili: p.top6, kayit_ani: p.made_at } : null },
+    parmak_izi: fp, ayarlar: D.ayarlar || {}, backtest: null,
+    kayitlar: D.kayitlar.map(function (r) { return [r.date, r.day].concat(r.apts); }), tahminler: D.tahminler, geri_cekilen: D.geri_cekilen || [] };
+}
+var EXP = null;                              // hazır yedek metni {ad, metin, iz}
+function prepareExport() {
+  if (!D) { EXP = null; return Promise.resolve(null); }
+  var key = D.kayitlar.length + "|" + D.tahminler.length + "|" + JSON.stringify(D.tahminler[D.tahminler.length - 1] || null);
+  if (EXP && EXP.iz === key) return Promise.resolve(EXP);
+  return sha256(fingerprintText(D.kayitlar, D.tahminler)).then(function (fp) {
+    EXP = { iz: key, ad: "kapici-yedek-" + lastDate() + "-" + D.kayitlar.length + ".json", metin: JSON.stringify(exportObj(fp)) };
+    return EXP;
+  });
+}
+function downloadText(name, text) {
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+function shareOrDownload(x) {
+  var file = null;
+  try { file = new File([x.metin], x.ad, { type: "application/json" }); } catch (e) {}
+  if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+    navigator.share({ files: [file] }).then(function () { markBackup(); }).catch(function (e) {
+      if (!e || e.name !== "AbortError") { downloadText(x.ad, x.metin); markBackup(); }
+    });
+    return;
+  }
+  downloadText(x.ad, x.metin); markBackup();
+}
+function markBackup() {
+  if (!D) return;
+  D.meta = D.meta || {}; D.meta.son_yedek = { an: new Date().toISOString(), kayit: D.kayitlar.length };
+  save();
+  if (view === "veri") renderVeri();
+}
+function exportFile() {
+  var key = D.kayitlar.length + "|" + D.tahminler.length + "|" + JSON.stringify(D.tahminler[D.tahminler.length - 1] || null);
+  if (EXP && EXP.iz === key) return shareOrDownload(EXP);          // eşzamanlı: dokunma hareketi korunur
+  prepareExport().then(function (x) { if (x) shareOrDownload(x); });
+}
+function parseImport(text) {
+  var o;
+  try { o = JSON.parse(text); } catch (e) { throw new Error("Dosya okunamadı (JSON değil)."); }
+  if (!o || o.uygulama !== "akilli-kapici-telefon" || o.sema !== 1 || !Array.isArray(o.kayitlar) || !Array.isArray(o.tahminler))
+    throw new Error("Bu dosya Akıllı Kapıcı telefon verisi değil.");
+  var recs = [], prev = "", i, r, a, s;
+  for (i = 0; i < o.kayitlar.length; i++) {
+    r = o.kayitlar[i];
+    if (!Array.isArray(r) || r.length !== 8 || typeof r[0] !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(r[0])) throw new Error((i + 1) + ". kayıt bozuk.");
+    a = r.slice(2).map(Number); s = setOf(a);
+    if (a.some(function (x) { return !(x >= 1 && x <= 60 && x === Math.floor(x)); }) || Object.keys(s).length !== 6) throw new Error((i + 1) + ". kayıtta daire numaraları geçersiz.");
+    if (M.dayIndexOf(r[0]) !== r[1]) throw new Error((i + 1) + ". kayıtta tarih (" + r[0] + ") çekiliş günü değil.");
+    if (r[0] <= prev) throw new Error((i + 1) + ". kayıt tarih sırasında değil.");
+    prev = r[0];
+    recs.push({ date: r[0], day: r[1], apts: a });
+  }
+  if (recs.length < 130) throw new Error("En az 130 kayıt gerekli (dosyada " + recs.length + ").");
+  var preds = o.tahminler.map(function (p) {
+    if (!p || !Array.isArray(p.top6) || p.top6.length !== 6 || !p.target_date || !p.made_at) throw new Error("Tahmin günlüğü bozuk.");
+    return p;
+  });
+  return { kayitlar: recs, tahminler: preds, geri_cekilen: o.geri_cekilen || [], ayarlar: o.ayarlar || {},
+           meta: { yukleme: new Date().toISOString(), kaynak: o.kaynak || "", dosya_tarihi: o.olusturma || "", backtest: o.backtest || null },
+           _fp: o.parmak_izi || null };
+}
+function onFile(e) {
+  var f = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  var rd = new FileReader();
+  rd.onerror = function () { alert("Dosya okunamadı."); };
+  rd.onload = function () {
+    var nd;
+    try { nd = parseImport(String(rd.result)); } catch (err) { sheet("<h3>Yüklenemedi</h3><div class=\"note bad\">" + esc(err.message) + '</div><button class="btn sec" id="x-ok">Kapat</button>'); $("x-ok").onclick = closeSheet; return; }
+    sha256(fingerprintText(nd.kayitlar, nd.tahminler)).then(function (fp) {
+      var okFp = fp && nd._fp ? fp === nd._fp : null, last = nd.kayitlar[nd.kayitlar.length - 1];
+      var pend = nd.tahminler.filter(function (p) { return p.actual == null; }).pop();
+      var h = "<h3>Bu veri yüklensin mi?</h3>" +
+        '<div class="kv"><span>Kayıt</span><span>' + nd.kayitlar.length + "</span></div>" +
+        '<div class="kv"><span>Son kayıt</span><span>' + esc(tr(last.date)) + " · " + last.apts.join(" ") + "</span></div>" +
+        '<div class="kv"><span>Tahmin günlüğü</span><span>' + nd.tahminler.length + "</span></div>" +
+        (pend ? '<div class="kv"><span>Bekleyen tahmin</span><span>' + esc(tr(pend.target_date)) + " · " + pend.top6.join(" ") + "</span></div>" : "") +
+        '<div class="kv"><span>Dosya</span><span>' + esc(nd.meta.dosya_tarihi ? localStamp(nd.meta.dosya_tarihi) : "—") + "</span></div>";
+      if (okFp === true) h += '<div class="note ok">✓ Dosya bütünlüğü doğrulandı (parmak izi uyuşuyor).</div>';
+      else if (okFp === false) h += '<div class="note bad">Parmak izi uyuşmuyor: dosya aktarılırken değişmiş olabilir. Yeniden indirip deneyin.</div>';
+      if (D) h += '<div class="note warn">Telefondaki mevcut veri (<b>' + D.kayitlar.length + " kayıt</b>) bu dosyayla <b>değiştirilecek</b>.</div>";
+      h += '<button class="btn green" id="i-yes"' + (okFp === false ? " disabled" : "") + '>Evet, yükle</button><button class="btn sec" id="i-no">Vazgeç</button>';
+      sheet(h);
+      $("i-no").onclick = closeSheet;
+      $("i-yes").onclick = function () {
+        delete nd._fp;
+        D = nd;
+        try { localStorage.removeItem(KEY_PREV); localStorage.removeItem(KEY_BT); } catch (x) {}
+        if (!save()) return;
+        if (navigator.storage && navigator.storage.persist) { try { navigator.storage.persist(); } catch (x) {} }
+        closeSheet(); renderAll(); go("tahmin");
+        selfCheck(function () { ensurePrediction(function (m) { renderAll(m); }); });
+      };
+    });
+  };
+  rd.readAsText(f);
+}
+
+/* ---------------------------------------------------------------- çerçeve */
+function sheet(html) { $("sheet").innerHTML = html; $("ov").classList.add("on"); $("sheet").scrollTop = 0; }
+function closeSheet() { $("ov").classList.remove("on"); }
+function go(v) {
+  view = v;
+  [].forEach.call(document.querySelectorAll(".view"), function (s) { s.classList.toggle("on", s.id === "v-" + v); });
+  [].forEach.call(document.querySelectorAll("#tabs button"), function (b) { b.classList.toggle("on", b.getAttribute("data-v") === v); });
+  if (v === "tahmin") renderTahmin();          // tarih değişmiş olabilir ("yarın" → "bugün")
+  if (v === "gir") renderGir();
+  if (v === "gecmis") renderGecmis();
+  if (v === "veri") renderVeri();
+  window.scrollTo(0, 0);
+}
+function renderAll(errMsg) {
+  var cn = $("c-n"), cm = $("c-m");
+  if (D) {
+    cn.hidden = false; cn.innerHTML = "Kayıt <b>" + D.kayitlar.length + "</b>";
+    var p = pending();
+    cm.hidden = !(p && methodOf(p) === "tek-sayim"); cm.innerHTML = "⚙ <b>düzeltilmiş</b>";
+  } else { cn.hidden = true; cm.hidden = true; }
+  renderTahmin(errMsg);
+  if (view === "gir") renderGir();
+  if (view === "gecmis") renderGecmis();
+  if (view === "veri") renderVeri();
+}
+$("tabs").onclick = function (e) { var b = e.target.closest ? e.target.closest("button") : null; if (b) go(b.getAttribute("data-v")); };
+$("file").onchange = onFile;
+$("ov").onclick = function (e) { if (e.target === $("ov") && !$("s-yes") && !$("i-yes") && !$("u-yes")) closeSheet(); };
+
+D = load();
+renderAll();
+if (D) ensurePrediction(function (m) { renderAll(m); });
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").then(function () { return navigator.serviceWorker.ready; }).then(function () { setTimeout(checkOffline, 500); }).catch(function () {});
+  });
+}
+if (D && navigator.storage && navigator.storage.persist) { try { navigator.storage.persist().catch(function () {}); } catch (e) {} }
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden || !D || $("busy").classList.contains("on") || $("ov").classList.contains("on")) return;
+  renderTahmin();                              // tarih satırı ("yarın" → "bugün")
+  if (view === "gir" && $("g-date")) updGir(); // seçim korunur; yalnızca tarih yeniden denetlenir
+  if (view === "veri") renderVeri();
+});
+window.__kapici = { durum: function () { return D; }, surum: UYG };
+})();
+</script>
+</body>
+</html>
